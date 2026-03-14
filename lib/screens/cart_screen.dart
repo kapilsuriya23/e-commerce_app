@@ -13,7 +13,7 @@ class CartScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('My Bag'),
+        title: const Text('My Cart'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
@@ -66,10 +66,10 @@ class CartScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.shopping_bag_outlined,
+          const Icon(Icons.shopping_cart_outlined,
               size: 72, color: AppColors.muted),
           const SizedBox(height: 16),
-          Text('Your bag is empty',
+          Text('Your Cart is empty',
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           Text('Add items to get started',

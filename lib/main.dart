@@ -188,7 +188,7 @@ class _CartNavItem extends StatelessWidget {
               builder: (context, cart, _) => Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  const Icon(Icons.shopping_bag_outlined,
+                  const Icon(Icons.shopping_cart_outlined,
                       size: 24, color: AppColors.muted),
                   if (cart.itemCount > 0)
                     Positioned(
@@ -217,7 +217,7 @@ class _CartNavItem extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            const Text('Bag',
+            const Text('Cart',
                 style: TextStyle(fontSize: 10, color: AppColors.muted)),
           ],
         ),
@@ -297,13 +297,13 @@ class _ProfileScreen extends StatelessWidget {
           backgroundColor: AppColors.background,
           appBar: AppBar(title: const Text('Profile')),
           body: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(40),
             children: [
               // Avatar
               Center(
                 child: Container(
-                  width: 80,
-                  height: 80,
+                  width: 100,
+                  height: 100,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.surface,
@@ -314,7 +314,7 @@ class _ProfileScreen extends StatelessWidget {
                           child: Text(
                             auth.user!.name.substring(0, 1).toUpperCase(),
                             style: const TextStyle(
-                              fontSize: 30,
+                              fontSize: 60,
                               fontWeight: FontWeight.w700,
                               color: AppColors.accentBright,
                             ),
@@ -353,8 +353,8 @@ class _ProfileScreen extends StatelessWidget {
               _tile(Icons.shopping_bag_outlined, 'My Orders'),
               _tile(Icons.location_on_outlined, 'Saved Addresses'),
               _tile(Icons.credit_card_outlined, 'Payment Methods'),
-              _tile(Icons.notifications_outlined, 'Notifications'),
               _tile(Icons.help_outline, 'Help & Support'),
+              _tile(Icons.settings_outlined, 'Settings'),
 
               const Divider(color: AppColors.border, height: 32),
 
