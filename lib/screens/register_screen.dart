@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 import '../utils/app_theme.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -44,16 +46,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = true);
     await Future.delayed(const Duration(seconds: 1));
     if (!mounted) return;
+
+    // Sign in immediately after registration
+    context.read<AuthProvider>().signInWithDetails(
+          name: _nameCtrl.text.trim(),
+          email: _emailCtrl.text.trim(),
+        );
+
     setState(() => _isLoading = false);
 
-    // Show success then pop back to Login
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Account created! Please sign in.'),
-        backgroundColor: AppColors.success,
-      ),
-    );
-    Navigator.pop(context);
+    // Pop all the way back to Profile (login + profile screens)
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
@@ -77,17 +80,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Create Account',
+                  'CREATE ACCOUNT',
                   style: Theme.of(context).textTheme.displayMedium?.copyWith(
                         letterSpacing: -0.5,
                         fontWeight: FontWeight.w800,
                       ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  'Join THREAD and start shopping',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
+                Text('Join and start shopping',
+                    style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(height: 36),
 
                 // Full name
@@ -214,24 +215,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: RichText(
-                          text: TextSpan(
-                            style: const TextStyle(
+                          text: const TextSpan(
+                            style: TextStyle(
                                 fontSize: 13,
                                 color: AppColors.muted,
                                 height: 1.5),
                             children: [
-                              const TextSpan(text: 'I agree to the '),
+                              TextSpan(text: 'I agree to the '),
                               TextSpan(
                                 text: 'Terms of Service',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.accentBright,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const TextSpan(text: ' and '),
+                              TextSpan(text: ' and '),
                               TextSpan(
                                 text: 'Privacy Policy',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.accentBright,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -245,7 +246,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 32),
 
-                // Register button
                 ElevatedButton(
                   onPressed: _isLoading ? null : _register,
                   child: _isLoading
@@ -261,7 +261,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Back to login
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 import '../utils/app_theme.dart';
 import 'register_screen.dart';
 
@@ -23,26 +25,50 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
+    if (_emailCtrl.text.isEmpty || _passwordCtrl.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill in all fields'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
     await Future.delayed(const Duration(seconds: 1));
     if (!mounted) return;
+
+    // Sign in via AuthProvider
+    context.read<AuthProvider>().signInWithDetails(
+          name: _emailCtrl.text.split('@').first,
+          email: _emailCtrl.text,
+        );
+
     setState(() => _isLoading = false);
-    Navigator.pop(context);
+    Navigator.pop(context); // back to Profile screen
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.accentBright),
+          onPressed: () => Navigator.pop(context),
+        ),
+        elevation: 0,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 32),
               Text(
-                'THREAD',
+                'SIGN IN',
                 style: Theme.of(context).textTheme.displayMedium?.copyWith(
                       letterSpacing: 4,
                       fontWeight: FontWeight.w800,
@@ -99,7 +125,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Sign in button
               ElevatedButton(
                 onPressed: _isLoading ? null : _login,
                 child: _isLoading
@@ -115,7 +140,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 40),
 
-              // Navigate to Register
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

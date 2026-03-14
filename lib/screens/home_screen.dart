@@ -6,7 +6,8 @@ import '../widgets/product_card.dart';
 import 'product_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onProfileTap;
+  const HomeScreen({super.key, this.onProfileTap});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -16,7 +17,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
 
   final List<Map<String, String>> _categoryIcons = [
-    {'label': 'All', 'icon': '🛍️'},
     {'label': 'Mens', 'icon': '👔'},
     {'label': 'Womens', 'icon': '👗'},
     {'label': 'Boys', 'icon': '🧒'},
@@ -48,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
           slivers: [
             _buildHeader(),
             _buildSearchBar(),
+            _buildBanner(),
             _buildCategoryRow(),
             _buildSectionTitle('Featured'),
             _buildFeaturedList(),
@@ -83,16 +84,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: Theme.of(context).textTheme.bodyMedium),
               ],
             ),
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
-                color: AppColors.surface,
+            GestureDetector(
+              onTap: widget.onProfileTap,
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.border),
+                  color: AppColors.surface,
+                ),
+                child: const Icon(Icons.person_outline,
+                    color: AppColors.accent, size: 20),
               ),
-              child: const Icon(Icons.person_outline,
-                  color: AppColors.accent, size: 20),
             ),
           ],
         ),
@@ -111,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onChanged: (v) => context.read<ProductProvider>().setSearch(v),
           style: const TextStyle(color: AppColors.accentBright),
           decoration: InputDecoration(
-            hintText: 'Search for Products',
+            hintText: 'Search styles, brands…',
             prefixIcon:
                 const Icon(Icons.search, color: AppColors.muted, size: 20),
             suffixIcon: _searchController.text.isNotEmpty
@@ -125,6 +129,98 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   )
                 : null,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── banner ────────────────────────────────────────────────────────────────
+
+  SliverToBoxAdapter _buildBanner() {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+        child: Container(
+          height: 160,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF1E1E1E), Color(0xFF2A2A2A)],
+            ),
+            border: Border.all(color: AppColors.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              Positioned(
+                right: -20,
+                top: -20,
+                child: Container(
+                  width: 180,
+                  height: 180,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.03),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentBright,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'SEASON SALE',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.background,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Up to 40% off\nselected styles',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.accentBright,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.border),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Text(
+                        'Shop Now',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.accentBright,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
