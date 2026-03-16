@@ -5,8 +5,12 @@ import 'providers/cart_provider.dart';
 import 'providers/product_provider.dart';
 import 'screens/cart_screen.dart';
 import 'screens/home_screen.dart';
+import 'providers/address_provider.dart';
+import 'providers/order_provider.dart';
 import 'screens/login_screen.dart';
+import 'screens/my_orders_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/saved_addresses_screen.dart';
 import 'utils/app_theme.dart';
 
 void main() {
@@ -23,6 +27,8 @@ class ThreadApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
         ChangeNotifierProvider(create: (_) => CartProvider()),
+        ChangeNotifierProvider(create: (_) => OrderProvider()),
+        ChangeNotifierProvider(create: (_) => AddressProvider()),
       ],
       child: MaterialApp(
         title: 'THREAD',
@@ -188,7 +194,7 @@ class _CartNavItem extends StatelessWidget {
               builder: (context, cart, _) => Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  const Icon(Icons.shopping_cart_outlined,
+                  const Icon(Icons.shopping_bag_outlined,
                       size: 24, color: AppColors.muted),
                   if (cart.itemCount > 0)
                     Positioned(
@@ -217,7 +223,7 @@ class _CartNavItem extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            const Text('Cart',
+            const Text('Bag',
                 style: TextStyle(fontSize: 10, color: AppColors.muted)),
           ],
         ),
@@ -297,13 +303,13 @@ class _ProfileScreen extends StatelessWidget {
           backgroundColor: AppColors.background,
           appBar: AppBar(title: const Text('Profile')),
           body: ListView(
-            padding: const EdgeInsets.all(40),
+            padding: const EdgeInsets.all(20),
             children: [
               // Avatar
               Center(
                 child: Container(
-                  width: 100,
-                  height: 100,
+                  width: 80,
+                  height: 80,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.surface,
@@ -314,7 +320,7 @@ class _ProfileScreen extends StatelessWidget {
                           child: Text(
                             auth.user!.name.substring(0, 1).toUpperCase(),
                             style: const TextStyle(
-                              fontSize: 60,
+                              fontSize: 30,
                               fontWeight: FontWeight.w700,
                               color: AppColors.accentBright,
                             ),
@@ -350,11 +356,25 @@ class _ProfileScreen extends StatelessWidget {
               const SizedBox(height: 32),
 
               // Menu tiles
-              _tile(Icons.shopping_bag_outlined, 'My Orders'),
-              _tile(Icons.location_on_outlined, 'Saved Addresses'),
+              _navTile(
+                  context,
+                  Icons.shopping_bag_outlined,
+                  'My Orders',
+                  () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const MyOrdersScreen()))),
+              _navTile(
+                  context,
+                  Icons.location_on_outlined,
+                  'Saved Addresses',
+                  () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const SavedAddressesScreen()))),
               _tile(Icons.credit_card_outlined, 'Payment Methods'),
+              _tile(Icons.notifications_outlined, 'Notifications'),
               _tile(Icons.help_outline, 'Help & Support'),
-              _tile(Icons.settings_outlined, 'Settings'),
 
               const Divider(color: AppColors.border, height: 32),
 
@@ -392,6 +412,32 @@ class _ProfileScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  static Widget _navTile(
+      BuildContext context, IconData icon, String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: const BoxDecoration(
+          border:
+              Border(bottom: BorderSide(color: AppColors.border, width: 0.5)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColors.muted, size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(label,
+                  style:
+                      const TextStyle(color: AppColors.accent, fontSize: 14)),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.muted, size: 18),
+          ],
+        ),
+      ),
     );
   }
 

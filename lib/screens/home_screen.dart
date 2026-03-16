@@ -50,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _buildSearchBar(),
             //_buildBanner(),
             _buildCategoryRow(),
-            _buildSectionTitle('Featured'),
+            _buildSectionTitle('Most Popular'),
             _buildFeaturedList(),
             _buildSectionTitle('All Products'),
             _buildProductGrid(),

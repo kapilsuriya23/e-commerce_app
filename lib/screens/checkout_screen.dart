@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
+import '../providers/order_provider.dart';
 import '../services/api_service.dart';
 import '../utils/app_theme.dart';
 
@@ -58,6 +59,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     setState(() => _isPlacing = false);
 
     if (success) {
+      // Save order to OrderProvider before clearing cart
+      const address =
+          '\${_nameCtrl.text}, \${_addressCtrl.text}, \${_cityCtrl.text} \${_zipCtrl.text}';
+      context.read<OrderProvider>().placeOrder(
+            items: cart.items.toList(),
+            deliveryAddress: address,
+            total: cart.total,
+          );
       cart.clearCart();
       _showSuccessDialog();
     }

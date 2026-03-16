@@ -63,6 +63,7 @@ class ProductCard extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
+                    // ignore: deprecated_member_use
                     color: AppColors.background.withOpacity(0.75),
                     shape: BoxShape.circle,
                   ),

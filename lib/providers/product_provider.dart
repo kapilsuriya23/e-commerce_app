@@ -7,7 +7,7 @@ class ProductProvider extends ChangeNotifier {
 
   List<ProductModel> _products = [];
   List<ProductModel> _featured = [];
-  List<String> _wishlist = [];
+  final List<String> _wishlist = [];
   bool _isLoading = false;
   String? _error;
   String _selectedCategory = 'All';
