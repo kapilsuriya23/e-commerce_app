@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/order_model.dart';
+import '../providers/auth_provider.dart';
 import '../providers/order_provider.dart';
 import '../utils/app_theme.dart';
+import 'login_screen.dart';
 
 class MyOrdersScreen extends StatelessWidget {
   const MyOrdersScreen({super.key});
@@ -18,19 +20,79 @@ class MyOrdersScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: Consumer<OrderProvider>(
-        builder: (context, provider, _) {
-          if (!provider.hasOrders) return _buildEmpty(context);
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: provider.orders.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, i) => _OrderCard(order: provider.orders[i]),
+      body: Consumer<AuthProvider>(
+        builder: (context, auth, _) {
+          // ── Not signed in ────────────────────────────────────────────────
+          if (!auth.isSignedIn) return _buildLoginPrompt(context);
+
+          // ── Signed in ────────────────────────────────────────────────────
+          return Consumer<OrderProvider>(
+            builder: (context, provider, _) {
+              if (!provider.hasOrders) return _buildEmpty(context);
+              return ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: provider.orders.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, i) =>
+                    _OrderCard(order: provider.orders[i]),
+              );
+            },
           );
         },
       ),
     );
   }
+
+  // ── login prompt ──────────────────────────────────────────────────────────
+
+  Widget _buildLoginPrompt(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 90,
+              height: 90,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Icon(Icons.lock_outline,
+                  size: 40, color: AppColors.muted),
+            ),
+            const SizedBox(height: 20),
+            Text('Sign in to view orders',
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(
+              'You need to be signed in to see your order history.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 28),
+            ElevatedButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              ),
+              child: const Text('Sign In'),
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Go Back',
+                  style: TextStyle(color: AppColors.muted)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── empty orders ──────────────────────────────────────────────────────────
 
   Widget _buildEmpty(BuildContext context) {
     return Center(
@@ -85,9 +147,9 @@ class _OrderCardState extends State<_OrderCard> {
       case OrderStatus.processing:
         return AppColors.warning;
       case OrderStatus.confirmed:
-        return const Color(0xFF60A5FA); // blue
+        return const Color(0xFF60A5FA);
       case OrderStatus.shipped:
-        return const Color(0xFFA78BFA); // purple
+        return const Color(0xFFA78BFA);
       case OrderStatus.delivered:
         return AppColors.success;
       case OrderStatus.cancelled:
@@ -108,7 +170,7 @@ class _OrderCardState extends State<_OrderCard> {
       ),
       child: Column(
         children: [
-          // ── Header row ──────────────────────────────────────────────────
+          // ── Header ──────────────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -129,14 +191,14 @@ class _OrderCardState extends State<_OrderCard> {
                     _StatusBadge(label: order.statusLabel, color: statusColor),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(
                   _formatDate(order.placedAt),
                   style: const TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
                 const SizedBox(height: 12),
 
-                // ── Item thumbnails ──────────────────────────────────────
+                // Thumbnails
                 SizedBox(
                   height: 54,
                   child: Row(
@@ -187,7 +249,6 @@ class _OrderCardState extends State<_OrderCard> {
                 ),
                 const SizedBox(height: 12),
 
-                // ── Total & expand ───────────────────────────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -259,16 +320,8 @@ class _OrderCardState extends State<_OrderCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Order items list
-              const Text(
-                'ITEMS',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.muted,
-                  letterSpacing: 1.5,
-                ),
-              ),
+              // Items
+              const _SectionLabel('ITEMS'),
               const SizedBox(height: 10),
               ...order.items.map(
                 (item) => Padding(
@@ -294,13 +347,11 @@ class _OrderCardState extends State<_OrderCard> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              item.product.name,
-                              style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.accentBright),
-                            ),
+                            Text(item.product.name,
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.accentBright)),
                             Text(
                               '${item.selectedSize} · ${item.selectedColor} · ×${item.quantity}',
                               style: const TextStyle(
@@ -327,22 +378,14 @@ class _OrderCardState extends State<_OrderCard> {
               const SizedBox(height: 12),
 
               // Delivery address
-              const Text(
-                'DELIVERY ADDRESS',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.muted,
-                  letterSpacing: 1.5,
-                ),
-              ),
+              const _SectionLabel('DELIVERY ADDRESS'),
               const SizedBox(height: 8),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Icon(Icons.location_on_outlined,
-                      color: AppColors.muted, size: 16),
-                  const SizedBox(width: 8),
+                      color: AppColors.muted, size: 15),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       order.deliveryAddress,
@@ -353,17 +396,8 @@ class _OrderCardState extends State<_OrderCard> {
                 ],
               ),
 
-              // Tracker
               const SizedBox(height: 16),
-              const Text(
-                'ORDER TRACKING',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.muted,
-                  letterSpacing: 1.5,
-                ),
-              ),
+              const _SectionLabel('ORDER TRACKING'),
               const SizedBox(height: 12),
               _OrderTracker(status: order.status),
             ],
@@ -392,7 +426,25 @@ class _OrderCardState extends State<_OrderCard> {
   }
 }
 
-// ── Status badge ──────────────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  const _SectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+        color: AppColors.muted,
+        letterSpacing: 1.5,
+      ),
+    );
+  }
+}
 
 class _StatusBadge extends StatelessWidget {
   final String label;
@@ -410,17 +462,12 @@ class _StatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
+        style:
+            TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
       ),
     );
   }
 }
-
-// ── Order tracker ─────────────────────────────────────────────────────────────
 
 class _OrderTracker extends StatelessWidget {
   final OrderStatus status;
@@ -432,19 +479,15 @@ class _OrderTracker extends StatelessWidget {
     OrderStatus.shipped,
     OrderStatus.delivered,
   ];
-
   static const _labels = ['Confirmed', 'Processing', 'Shipped', 'Delivered'];
 
   @override
   Widget build(BuildContext context) {
     final currentStep = _steps.indexOf(status);
-
     return Row(
       children: List.generate(_steps.length * 2 - 1, (i) {
         if (i.isOdd) {
-          // Connector line
-          final stepIdx = i ~/ 2;
-          final filled = stepIdx < currentStep;
+          final filled = (i ~/ 2) < currentStep;
           return Expanded(
             child: Container(
               height: 2,
@@ -452,7 +495,6 @@ class _OrderTracker extends StatelessWidget {
             ),
           );
         }
-        // Step dot
         final stepIdx = i ~/ 2;
         final done = stepIdx <= currentStep;
         return Column(

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../utils/app_theme.dart';
 import '../widgets/cart_item.dart';
 import 'checkout_screen.dart';
+import 'login_screen.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -61,6 +63,8 @@ class CartScreen extends StatelessWidget {
     );
   }
 
+  // ── empty state ───────────────────────────────────────────────────────────
+
   Widget _buildEmptyCart(BuildContext context) {
     return Center(
       child: Column(
@@ -87,6 +91,8 @@ class CartScreen extends StatelessWidget {
     );
   }
 
+  // ── summary + checkout button ─────────────────────────────────────────────
+
   Widget _buildSummary(BuildContext context, CartProvider cart) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
@@ -110,10 +116,7 @@ class CartScreen extends StatelessWidget {
               isTotal: true),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const CheckoutScreen()),
-            ),
+            onPressed: () => _onCheckoutTap(context),
             child: Text(
               'Checkout · ${cart.itemCount} item${cart.itemCount == 1 ? '' : 's'}',
             ),
@@ -128,23 +131,70 @@ class CartScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: isTotal
-              ? Theme.of(context).textTheme.titleMedium
-              : Theme.of(context).textTheme.bodyMedium,
-        ),
-        Text(
-          value,
-          style: isTotal
-              ? const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.accentBright,
-                )
-              : Theme.of(context).textTheme.bodyLarge,
-        ),
+        Text(label,
+            style: isTotal
+                ? Theme.of(context).textTheme.titleMedium
+                : Theme.of(context).textTheme.bodyMedium),
+        Text(value,
+            style: isTotal
+                ? const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.accentBright)
+                : Theme.of(context).textTheme.bodyLarge),
       ],
+    );
+  }
+
+  // ── login gate before checkout ────────────────────────────────────────────
+
+  void _onCheckoutTap(BuildContext context) {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isSignedIn) {
+      _showLoginPrompt(context);
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CheckoutScreen()),
+      );
+    }
+  }
+
+  void _showLoginPrompt(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.surfaceElevated,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Sign in required',
+          style: TextStyle(color: AppColors.accentBright),
+        ),
+        content: const Text(
+          'Please sign in or create an account to place your order.',
+          style: TextStyle(color: AppColors.muted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child:
+                const Text('Cancel', style: TextStyle(color: AppColors.muted)),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              );
+            },
+            child: const Text('Sign In',
+                style: TextStyle(
+                    color: AppColors.accentBright,
+                    fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
     );
   }
 
